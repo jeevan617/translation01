@@ -1,0 +1,14 @@
+*.h5
+*.h5q
+*.pkl
+*.mp4
+*.zip
+*.rar
+*.DS_Store
+__pycache__/
+env/
+venv/
+project_env_311/
+new_venv/
+project/handW2/
+uploads/
