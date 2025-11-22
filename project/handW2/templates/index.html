@@ -1,0 +1,226 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Upload Demo - HandwriteAI</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="nav-logo">
+          <i class="fas fa-pen-fancy"></i>
+          <span>HandwriteAI</span>
+        </div>
+        <div class="nav-menu">
+          <a href="/" class="nav-link">Home</a>
+          <a href="/features" class="nav-link">Features</a>
+          <a href="/webcam" class="nav-link">Webcam Demo</a>
+          <a href="/upload" class="nav-link active">Upload Demo</a>
+          <a href="/cnn-demo" class="nav-link">CNN Demo</a>
+        </div>
+        <div class="nav-toggle">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="demo-header" style="padding:120px 0 60px;">
+      <div class="container">
+        <h1>Upload Handwriting Sample</h1>
+        <p>Upload an image of handwriting for analysis</p>
+      </div>
+    </section>
+
+    <!-- Upload demo -->
+    <section class="upload-demo">
+      <div class="container">
+        <div class="demo-container">
+          <div class="upload-section">
+            <h2>Upload Image</h2>
+
+            <div class="upload-area" id="uploadArea" style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
+              <i class="fas fa-cloud-upload-alt"></i>
+              <p>Drag & drop your handwriting image here</p>
+              <p>or</p>
+              <button class="btn btn-primary" id="browseBtn">Browse Files</button>
+              <input type="file" id="fileInput" accept="image/*" style="display:none" />
+            </div>
+
+            <div class="image-preview" id="imagePreview" style="display:none">
+              <img id="previewImage" src="" alt="Preview" style="width:100%;height:auto;border-radius:8px" />
+            </div>
+
+            <div class="upload-controls" style="margin-top:15px;">
+              <button id="analyzeBtn" class="btn btn-primary" style="display:none"><i class="fas fa-analytics"></i> Analyze Handwriting</button>
+              <button id="resetBtn" class="btn btn-secondary" style="display:none"><i class="fas fa-redo"></i> Reset</button>
+            </div>
+          </div>
+
+          <div class="results-section">
+            <h2>Analysis Results</h2>
+
+            <div id="loading" class="loading" style="display:none">
+              <div class="spinner"></div>
+              <p>Analyzing handwriting...</p>
+            </div>
+
+            <div id="results" class="results-card">
+              <div class="result-item">
+                <h3>Gender</h3>
+                <p id="genderResult">-</p>
+              </div>
+              <div class="result-item">
+                <h3>Handedness</h3>
+                <p id="handednessResult">-</p>
+              </div>
+              <div class="result-item">
+                <h3>Age Group</h3>
+                <p id="ageGroupResult">-</p>
+              </div>
+              <div class="result-item">
+                <h3>Confidence</h3>
+                <p id="confidenceResult">-</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer" style="margin-top:40px;">
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-section">
+            <div class="footer-logo"><i class="fas fa-pen-fancy"></i><span>HandwriteAI</span></div>
+            <p>Advanced handwriting analysis using cutting-edge AI</p>
+          </div>
+          <div class="footer-section">
+            <h3>Quick Links</h3>
+            <ul>
+              <li><a href="/">Home</a></li>
+              <li><a href="/webcam">Webcam Demo</a></li>
+              <li><a href="/upload">Upload Demo</a></li>
+            </ul>
+          </div>
+          <div class="footer-section">
+            <h3>Contact</h3>
+            <ul>
+              <li><i class="fas fa-envelope"></i> contact@handwriteai.com</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom"><p>&copy; 2024 HandwriteAI. All rights reserved.</p></div>
+      </div>
+    </footer>
+
+    <script src="/static/js/script.js"></script>
+    <script>
+      // local overrides to ensure field name is "file" (matches backend)
+      // The main script.js handles UI; here we only patch the upload-to-backend behavior
+      (function () {
+        const browseBtn = document.getElementById("browseBtn");
+        const fileInput = document.getElementById("fileInput");
+        const previewImage = document.getElementById("previewImage");
+        const imagePreview = document.getElementById("imagePreview");
+        const uploadArea = document.getElementById("uploadArea");
+        const analyzeBtn = document.getElementById("analyzeBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const loading = document.getElementById("loading");
+        const resultsContainer = document.getElementById("results");
+
+        browseBtn.addEventListener("click", () => fileInput.click());
+
+        fileInput.addEventListener("change", function () {
+          if (this.files && this.files[0]) {
+            const file = this.files[0];
+            if (!file.type.startsWith("image/")) { alert("Select an image"); return; }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              previewImage.src = e.target.result;
+              uploadArea.style.display = "none";
+              imagePreview.style.display = "block";
+              analyzeBtn.style.display = "inline-block";
+              resetBtn.style.display = "inline-block";
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+
+        uploadArea.addEventListener("dragover", (e) => { e.preventDefault(); uploadArea.style.background = "#f8fafc"; });
+        uploadArea.addEventListener("dragleave", (e) => { e.preventDefault(); uploadArea.style.background = "transparent"; });
+
+        uploadArea.addEventListener("drop", (e) => {
+          e.preventDefault();
+          const file = e.dataTransfer.files[0];
+          if (!file || !file.type.startsWith("image/")) { alert("Drop an image file."); return; }
+          fileInput.files = e.dataTransfer.files;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            previewImage.src = ev.target.result;
+            uploadArea.style.display = "none";
+            imagePreview.style.display = "block";
+            analyzeBtn.style.display = "inline-block";
+            resetBtn.style.display = "inline-block";
+          };
+          reader.readAsDataURL(file);
+        });
+
+        resetBtn.addEventListener("click", () => {
+          fileInput.value = "";
+          uploadArea.style.display = "flex";
+          imagePreview.style.display = "none";
+          analyzeBtn.style.display = "none";
+          resetBtn.style.display = "none";
+
+          document.getElementById("genderResult").textContent = "-";
+          document.getElementById("handednessResult").textContent = "-";
+          document.getElementById("ageGroupResult").textContent = "-";
+          document.getElementById("confidenceResult").textContent = "-";
+        });
+
+        analyzeBtn.addEventListener("click", async () => {
+          if (!fileInput.files.length) return;
+          loading.style.display = "block";
+          resultsContainer.style.display = "none";
+
+          const formData = new FormData();
+          // **Important** backend expects field "file"
+          formData.append("file", fileInput.files[0]);
+
+          try {
+            const res = await fetch("/predict", { method: "POST", body: formData });
+            const data = await res.json();
+            if (!res.ok) {
+              alert("Error: " + (data.error || "Unknown"));
+            } else {
+              document.getElementById("genderResult").textContent = data.gender || "-";
+              document.getElementById("handednessResult").textContent = data.handedness || "-";
+              document.getElementById("ageGroupResult").textContent = data.age_group || "-";
+              const confs = [
+                data.gender_confidence ? `Gender: ${data.gender_confidence}%` : "",
+                data.handedness_confidence ? `Hand: ${data.handedness_confidence}%` : "",
+                data.age_confidence ? `Age: ${data.age_confidence}%` : ""
+              ].filter(Boolean).join(" • ");
+              document.getElementById("confidenceResult").textContent = confs || "-";
+            }
+          } catch (err) {
+            console.error(err);
+            alert("Prediction failed. See console.");
+          } finally {
+            loading.style.display = "none";
+            resultsContainer.style.display = "block";
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
