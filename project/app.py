@@ -22,7 +22,7 @@ app = Flask(__name__)
 app.secret_key = 'your_secret_key'
 
 # Configure API key
-genai.configure(api_key="YOUR_API_KEY_HERE")  # <-- Replace with your key
+genai.configure(api_key="AIzaSyAhXxHgX1vmU5P_HiLopkxUzHMZKaR8hDk")  # <-- Replace with your key
 
 # MySQL Configuration
 DB_CONFIG = {
@@ -33,8 +33,8 @@ DB_CONFIG = {
 }
 
 # Models
-PREFERRED_MODEL = "models/gemini-1.5-flash"
-FALLBACK_MODEL = "models/gemini-2.5-flash"
+PREFERRED_MODEL = "models/gemini-2.5-flash"
+FALLBACK_MODEL = "models/gemini-2.0-flash"
 
 # -----------------------------
 # CNN MODEL LOADING (Cross-Platform)
@@ -340,7 +340,13 @@ def predict_route():
     if not image_bytes:
         return jsonify({"gender":"Unknown","handedness":"Unknown","age_group":4,"style_traits":"Unknown","error":"No image"}),400
     pred = predict_handwriting_features(image_bytes)
-    pred["style_traits"] = ", ".join(pred.get("style_traits",{}).values()) or "Unknown"
+    traits = pred.get("style_traits", {})
+    if isinstance(traits, dict):
+        pred["style_traits"] = ", ".join(traits.values()) or "Unknown"
+    elif isinstance(traits, list):
+        pred["style_traits"] = ", ".join([str(t) for t in traits]) or "Unknown"
+    else:
+        pred["style_traits"] = str(traits)
     save_to_database(pred)
     return jsonify(pred)
 
@@ -434,4 +440,4 @@ def send_message():
     return redirect(url_for('contact'))
 
 if __name__=="__main__":
-    app.run(debug=True,port=5008)
+    app.run(debug=True,port=5020)
