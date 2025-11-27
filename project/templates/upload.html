@@ -19,6 +19,44 @@
       background: linear-gradient(rgba(255, 255, 255, 0.9),
           url("/static/images/bg2.jpg") no-repeat center center/cover);
     }
+
+    /* Analysis Section Styles */
+    .analysis-section {
+      padding: 4rem 0;
+      background: #f8fafc;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.5s ease-in-out;
+    }
+
+    .analysis-section.visible {
+      display: block;
+      opacity: 1;
+    }
+
+    .analysis-section h2 {
+      text-align: center;
+      color: #1a1a1a;
+      margin-bottom: 0.5rem;
+      font-size: 2rem;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 3rem;
+    }
+
+    .chart-wrapper {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      height: 400px;
+      max-width: 800px;
+      margin: 0 auto;
+      position: relative;
+    }
   </style>
 </head>
 
@@ -110,6 +148,19 @@
     </div>
   </section>
 
+  </section>
+
+  <!-- Statistical Analysis Section -->
+  <section id="analysisSection" class="analysis-section">
+    <div class="container">
+      <h2>Statistical Analysis</h2>
+      <p class="section-subtitle">AI Confidence Visualization</p>
+      <div class="chart-wrapper">
+        <canvas id="radarChart"></canvas>
+      </div>
+    </div>
+  </section>
+
   <!-- Footer -->
   <footer class="footer">
     <div class="container">
@@ -135,7 +186,7 @@
           <ul>
             <li><i class="fas fa-envelope"></i> contact@handwriteai.com</li>
             <li><i class="fas fa-phone"></i> +1 (555) 123-4567</li>
-            <li><i class="fas fa-map-marker-alt"></i> San Francisco, CA</li>
+            <li><i class="fas fa-map-marker-alt"></i> San Francisco, CbaA</li>
           </ul>
         </div>
       </div>
@@ -145,6 +196,7 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="/static/js/script.js"></script>
   <script>
     // Upload functionality
@@ -272,8 +324,29 @@
             data.age_confidence ? `Age: ${data.age_confidence}%` : ""
           ].filter(Boolean).join(" • ");
           document.getElementById("styleTraits").textContent = confs || "Unknown";
+
+          // Update and show radar chart if we have data
+          if (data) {
+            console.log("✅ API Response OK. Data:", data);
+            try {
+              updateRadarChart(data);
+              const analysisSection = document.getElementById('analysisSection');
+              if (analysisSection) {
+                console.log("✅ Analysis section found. Making visible...");
+                analysisSection.classList.add('visible');
+                setTimeout(() => {
+                  analysisSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+              } else {
+                console.error("❌ Analysis section NOT found in DOM!");
+              }
+            } catch (e) {
+              console.error("❌ Error updating chart:", e);
+            }
+          }
         } else {
           alert("Error: " + (data.error || "Unknown error"));
+          console.warn("⚠️ Response not OK or no data:", response.status, data);
         }
       } catch (error) {
         console.error("Error:", error);
@@ -283,6 +356,89 @@
         results.style.display = "block";
       }
     });
+
+    // --- Radar Chart Logic ---
+    let radarChartInstance = null;
+
+    function initRadarChart() {
+      const ctx = document.getElementById('radarChart');
+      if (!ctx) return;
+
+      radarChartInstance = new Chart(ctx.getContext('2d'), {
+        type: 'radar',
+        data: {
+          labels: ['Gender Confidence', 'Age Confidence', 'Handedness Confidence'],
+          datasets: [{
+            label: 'Analysis Confidence',
+            data: [0, 0, 0], // Initial empty data
+            fill: true,
+            backgroundColor: 'rgba(99, 102, 241, 0.2)', // Indigo with opacity
+            borderColor: 'rgba(99, 102, 241, 1)',      // Indigo solid
+            pointBackgroundColor: 'rgba(99, 102, 241, 1)',
+            pointBorderColor: '#fff',
+            pointHoverBackgroundColor: '#fff',
+            pointHoverBorderColor: 'rgba(99, 102, 241, 1)'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              angleLines: {
+                display: true,
+                color: 'rgba(0, 0, 0, 0.1)'
+              },
+              suggestedMin: 0,
+              suggestedMax: 100,
+              ticks: {
+                stepSize: 20,
+                backdropColor: 'transparent' // Hide label background
+              },
+              pointLabels: {
+                font: {
+                  size: 14,
+                  family: "'Inter', sans-serif",
+                  weight: '600'
+                },
+                color: '#4b5563'
+              }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  return context.label + ': ' + context.raw + '%';
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateRadarChart(data) {
+      console.log("📊 updateRadarChart called with:", data);
+      if (!radarChartInstance) {
+        console.error("❌ radarChartInstance is null!");
+        return;
+      }
+
+      const genderConf = data.gender_confidence || 0;
+      const ageConf = data.age_confidence || 0;
+      const handConf = data.handedness_confidence || 0;
+
+      console.log(`📈 Updating chart with: Gender=${genderConf}, Age=${ageConf}, Hand=${handConf}`);
+
+      radarChartInstance.data.datasets[0].data = [genderConf, ageConf, handConf];
+      radarChartInstance.update();
+      console.log("✅ Chart updated successfully");
+    }
+
+    // Initialize chart on page load
+    window.addEventListener('load', initRadarChart);
   </script>
 </body>
 

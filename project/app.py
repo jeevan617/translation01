@@ -22,13 +22,13 @@ app = Flask(__name__)
 app.secret_key = 'your_secret_key'
 
 # Configure API key
-genai.configure(api_key="AIzaSyAhXxHgX1vmU5P_HiLopkxUzHMZKaR8hDk")  # <-- Replace with your key
+genai.configure(api_key="AIzaSyD2WcFlkZMF5_OQQqcroB6T1QX4trru5g4")  # <-- Replace with your key
 
 # MySQL Configuration
 DB_CONFIG = {
     'host': 'localhost',
     'user': 'root',
-    'password': '',
+    'password': 'jeevan0430',
     'database': 'handwriting_gender_classification'
 }
 
@@ -163,7 +163,8 @@ init_db()
 # -----------------------------
 def save_to_database(data):
     try:
-        conn = mysql.connector.connect(**DB_CONFIG)
+        # Add timeout to prevent hanging if DB is down
+        conn = mysql.connector.connect(connection_timeout=2, **DB_CONFIG)
         cursor = conn.cursor()
         query = """
         INSERT INTO analysis_results 
@@ -183,8 +184,11 @@ def save_to_database(data):
         cursor.execute(query, values)
         conn.commit()
         return True
+    except mysql.connector.Error as err:
+        print(f"❌ Database save error (MySQL): {err}")
+        return False
     except Exception as e:
-        print(f"Database save error: {e}")
+        print(f"❌ Database save error (General): {e}")
         return False
     finally:
         try:
@@ -440,4 +444,4 @@ def send_message():
     return redirect(url_for('contact'))
 
 if __name__=="__main__":
-    app.run(debug=True,port=5020)
+    app.run(debug=True,port=5021)
